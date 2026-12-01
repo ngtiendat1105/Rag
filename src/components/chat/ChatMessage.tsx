@@ -41,6 +41,7 @@ export default function ChatMessage({
   const [showDislikeForm, setShowDislikeForm] = useState(false)
   const [submittingLike, setSubmittingLike] = useState(false)
   const [feedbackError, setFeedbackError] = useState('')
+  const [feedbackSubmitted, setFeedbackSubmitted] = useState(false)
   const dislikeTrigger = useRef<HTMLButtonElement>(null)
   const { showToast } = useToast()
   const isUser = role === 'user'
