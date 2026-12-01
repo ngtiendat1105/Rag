@@ -106,6 +106,8 @@
   min-height: clamp(47px, 13vw, 65px);
   border: 1px solid #9aaec8;
   border-radius: 10px;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
   background: #f7f9fc;
   color: var(--ui-text);
   font-size: clamp(1.35rem, 4.9vw, 1.8rem);
@@ -115,10 +117,11 @@
 }
 
 .otpSlot:not([data-filled])::before {
-  width: 9px;
-  height: 2px;
+  width: 2px;
+  height: 20px;
   border-radius: 2px;
   background: #7b8fa9;
+  transform: scale(4.5, 0.1);
   content: '';
 }
 
@@ -129,15 +132,13 @@
 
 .otpEntry:focus-within .otpSlot[data-active] {
   border-color: #9c6a2c;
-  outline: 2px solid #9c6a2c;
-  outline-offset: 1px;
+  outline-color: #9c6a2c;
   background: #fff7e9;
 }
 
 .otpEntry:focus-within .otpSlot[data-active]:not([data-filled])::before {
-  width: 2px;
-  height: 20px;
   background: #91612a;
+  transform: none;
 }
 
 .otpEntry:focus-within .otpSlot[data-selected] {
@@ -161,12 +162,20 @@
   color: #245b43;
 }
 
+.otpMessage {
+  display: grid;
+  align-items: start;
+  min-height: 54px;
+}
+
 .otpHint,
 .otpFeedback {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
+
+.otpHint { padding-block-start: 5px; }
 
 .otpHint svg,
 .otpFeedback svg { flex: none; margin-top: 2px; }
@@ -202,6 +211,11 @@
   color: #245b43;
   font-size: 0.875rem;
   line-height: 1.5;
+}
+
+.otpMessage .otpFeedback {
+  padding-block: 7px;
+  line-height: 1.4;
 }
 
 .submit {
@@ -280,7 +294,26 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .control { transition: border-color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out; }
-  .otpSlot { transition: border-color 140ms ease-out, background-color 140ms ease-out; }
+  .otpForm > .heading {
+    --otp-rise: 14px;
+    animation: otp-reveal 440ms var(--public-ease);
+  }
+  .otpForm > .otpField {
+    --otp-rise: 8px;
+    animation: otp-reveal 400ms var(--public-ease) 64ms backwards;
+  }
+  .otpForm > .otpSubmit,
+  .otpForm > .otpActions {
+    animation: otp-actions-reveal 320ms var(--public-ease) 112ms backwards;
+  }
+  .otpSlot { transition: border-color 160ms var(--public-ease), background-color 160ms var(--public-ease), outline-color 160ms var(--public-ease); }
+  .otpSlot:not([data-filled])::before { transition: transform 160ms var(--public-ease), background-color 160ms var(--public-ease); }
+  .otpFeedback { transition: opacity 180ms var(--public-ease), transform 180ms var(--public-ease); }
+
+  @starting-style {
+    .otpFeedback { opacity: 0.65; transform: translateY(-4px); }
+  }
+
   .submit { transition: transform 150ms ease-out; }
   .submit:active:not(:disabled) { transform: scale(0.985); }
   .submit[aria-busy='true']::after {
@@ -292,6 +325,14 @@
     content: '';
   }
   .spinner { animation: spin 900ms linear infinite; }
+}
+
+@keyframes otp-reveal {
+  from { opacity: 0.78; transform: translateY(var(--otp-rise)); }
+}
+
+@keyframes otp-actions-reveal {
+  from { opacity: 0.8; }
 }
 
 @keyframes spin {

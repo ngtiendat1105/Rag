@@ -114,7 +114,7 @@ export default function OTPVerification({ email, onVerify, onResendCode, onBack 
   }
 
   return (
-    <form className={styles.form} onSubmit={verify} aria-labelledby="authentication-title">
+    <form className={`${styles.form} ${styles.otpForm}`} onSubmit={verify} aria-labelledby="authentication-title">
       <div className={styles.heading}>
         <h1 id="authentication-title">Xác thực email</h1>
         <p id="otp-destination">Mã 6 số đã được gửi đến <strong>{maskEmail(email)}</strong>.</p>
@@ -137,17 +137,19 @@ export default function OTPVerification({ email, onVerify, onResendCode, onBack 
             ))}
           </div>
         </div>
-        <p id="otp-validity" className={`${styles.hint} ${styles.otpHint}`}>
-          <Clock3 size={15} aria-hidden="true" /> Mã có hiệu lực trong 5 phút.
-        </p>
+        <div className={styles.otpMessage}>
+          <p id="otp-validity" className={feedback ? 'sr-only' : `${styles.hint} ${styles.otpHint}`}>
+            <Clock3 size={15} aria-hidden="true" /> Mã có hiệu lực trong 5 phút.
+          </p>
+          {feedback && (
+            <p id="otp-feedback" className={`${styles.otpFeedback} ${feedback.kind === 'sent' ? styles.otpSent : styles.error}`}
+              role={feedback.kind === 'sent' ? 'status' : 'alert'}>
+              {feedback.kind === 'sent' ? <MailCheck size={17} aria-hidden="true" /> : <AlertCircle size={17} aria-hidden="true" />}
+              {feedback.message}
+            </p>
+          )}
+        </div>
       </div>
-      {feedback && (
-        <p id="otp-feedback" className={`${styles.otpFeedback} ${feedback.kind === 'sent' ? styles.otpSent : styles.error}`}
-          role={feedback.kind === 'sent' ? 'status' : 'alert'}>
-          {feedback.kind === 'sent' ? <MailCheck size={17} aria-hidden="true" /> : <AlertCircle size={17} aria-hidden="true" />}
-          {feedback.message}
-        </p>
-      )}
       <button type="submit" className={`${theme.primaryButton} ${styles.submit} ${styles.otpSubmit}`}
         disabled={loading || resending || complete} aria-busy={loading} data-complete={complete || undefined}>
         {loading ? <><Loader2 className={styles.spinner} size={18} aria-hidden="true" /> Đang xác thực…</>

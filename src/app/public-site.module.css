@@ -660,9 +660,8 @@
   .loginFrame { animation: arrive 480ms var(--public-ease) both; }
   .loginArtwork { animation: artwork-arrive 1.35s var(--public-ease) both; }
   .loginArtCaption { animation: arrive 660ms var(--public-ease) both; }
-  .loginProgress::before { transition: transform 390ms cubic-bezier(0.28, 1.27, 0.48, 1); }
-  .loginStep { animation: account-step 350ms var(--public-ease) both; }
-  .loginStep[data-step='email'] { animation-name: email-step; }
+  .loginProgress::before { transition: transform 330ms var(--public-ease); }
+  .loginStep[data-step='account'] { animation: account-step 350ms var(--public-ease) both; }
 }
 
 @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
@@ -726,11 +725,6 @@
 
 @keyframes account-step {
   from { opacity: 0; transform: translateX(-11px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes email-step {
-  from { opacity: 0; transform: translateX(11px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
