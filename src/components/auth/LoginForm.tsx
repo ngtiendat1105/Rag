@@ -47,7 +47,7 @@ export default function LoginForm({ initialEmail, onLoginSuccess }: LoginFormPro
         <label htmlFor="login-email">Email công ty</label>
         <div className={styles.control}>
           <Mail size={18} aria-hidden="true" />
-          <input ref={emailInput} id="login-email" type="email" autoComplete="username" placeholder="ten@congty.vn" value={email}
+          <input ref={emailInput} id="login-email" type="email" autoComplete="username" placeholder="ten@gmail.com" value={email}
             onChange={event => { setEmail(event.target.value); setError('') }} disabled={loading} required />
         </div>
       </div>

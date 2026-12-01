@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type PointerEvent } from 'react'
+import { useState } from 'react'
 import { BookOpen, ChevronDown } from 'lucide-react'
 import BrandMark from '@/components/tuan/ui/BrandMark'
 import styles from './public-site.module.css'
@@ -29,57 +29,55 @@ const examples = [
   },
 ]
 
-function moveSpotlight(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== 'mouse' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
-  const bounds = event.currentTarget.getBoundingClientRect()
-  event.currentTarget.style.setProperty('--spot-x', `${event.clientX - bounds.left}px`)
-  event.currentTarget.style.setProperty('--spot-y', `${event.clientY - bounds.top}px`)
-}
-
-function resetSpotlight(event: PointerEvent<HTMLDivElement>) {
-  event.currentTarget.style.removeProperty('--spot-x')
-  event.currentTarget.style.removeProperty('--spot-y')
-}
-
 export function WorkspacePreview() {
-  const [activeTopic, setActiveTopic] = useState(0)
+  const [{ index: activeTopic, slide }, setTopic] = useState({ index: 0, slide: false })
   const example = examples[activeTopic]
 
+  function selectTopic(index: number) {
+    setTopic(current => {
+      if (current.index === index) return current
+      return { index, slide: Math.abs(current.index - index) === 1 }
+    })
+  }
+
   return (
-    <div className={styles.previewStage} onPointerMove={moveSpotlight} onPointerLeave={resetSpotlight}>
-      <figure className={styles.preview} aria-label="Minh họa một cuộc tra cứu trên Legal AI">
-        <figcaption className={styles.previewHeader}>
-          <span className={styles.previewIdentity}><BrandMark size={26} /> Legal AI Workspace</span>
-          <span className={styles.previewTag}>Minh họa</span>
-        </figcaption>
-        <div className={styles.demoTopics} role="group" aria-label="Tình huống tra cứu mẫu">
+    <figure className={styles.preview}>
+      <figcaption className={styles.previewHeader}><BrandMark size={27} /> Tra cứu mẫu</figcaption>
+      <div className={styles.demoTopics}>
+        <div className={styles.topicPicker} role="group" aria-label="Tình huống tra cứu mẫu">
+          <span
+            className={styles.topicIndicator}
+            aria-hidden="true"
+            data-slide={slide || undefined}
+            style={{ transform: `translateX(${activeTopic * 100}%)` }}
+          />
           {examples.map(({ topic }, index) => (
-            <button key={topic} type="button" aria-pressed={activeTopic === index} onClick={() => setActiveTopic(index)}>
+            <button key={topic} type="button" aria-pressed={activeTopic === index} onClick={() => selectTopic(index)}>
               {topic}
             </button>
           ))}
         </div>
-        <div aria-live="polite">
-          <div className={styles.previewBody} key={example.topic}>
-            <p className={styles.demoQuestion}>{example.question}</p>
-            <div className={styles.demoAnswer}>
-              <BrandMark size={32} />
-              <div>
-                <p className={styles.demoName}>Legal AI</p>
-                <p>{example.answer}</p>
-              </div>
+      </div>
+      <div aria-live="polite">
+        <div className={styles.previewBody} key={example.topic}>
+          <p className={styles.demoQuestion}>{example.question}</p>
+          <div className={styles.demoAnswer}>
+            <BrandMark size={28} />
+            <div>
+              <p className={styles.demoName}>Legal AI</p>
+              <p>{example.answer}</p>
             </div>
-            <details className={styles.demoSource}>
-              <summary>
-                <BookOpen size={18} aria-hidden="true" />
-                <span><strong>{example.source}</strong><small>Nguồn tham chiếu · Bấm để xem</small></span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </summary>
-              <p>{example.note}</p>
-            </details>
           </div>
+          <details className={styles.demoSource}>
+            <summary>
+              <BookOpen size={18} aria-hidden="true" />
+              <span><small>Nguồn tham chiếu</small><strong>{example.source}</strong></span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <p>{example.note}</p>
+          </details>
         </div>
-      </figure>
-    </div>
+      </div>
+    </figure>
   )
 }

@@ -76,12 +76,101 @@
 .control button { outline-offset: -1px; }
 .control :global(input::-ms-reveal) { display: none; }
 
-.control .otp {
-  font-size: 1.25rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.32em;
+.otpField { gap: 9px; }
+
+.otpEntry { position: relative; }
+
+.otpInput {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 1rem;
 }
+
+.otpInput:disabled { cursor: default; }
+
+.otpSlots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 10px);
+  pointer-events: none;
+}
+
+.otpSlot {
+  display: grid;
+  place-items: center;
+  min-height: clamp(47px, 13vw, 65px);
+  border: 1px solid #9aaec8;
+  border-radius: 10px;
+  background: #f7f9fc;
+  color: var(--ui-text);
+  font-size: clamp(1.35rem, 4.9vw, 1.8rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.otpSlot:not([data-filled])::before {
+  width: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: #7b8fa9;
+  content: '';
+}
+
+.otpSlot[data-filled] {
+  border-color: #a0b5d2;
+  background: #edf3fa;
+}
+
+.otpEntry:focus-within .otpSlot[data-active] {
+  border-color: #9c6a2c;
+  outline: 2px solid #9c6a2c;
+  outline-offset: 1px;
+  background: #fff7e9;
+}
+
+.otpEntry:focus-within .otpSlot[data-active]:not([data-filled])::before {
+  width: 2px;
+  height: 20px;
+  background: #91612a;
+}
+
+.otpEntry:focus-within .otpSlot[data-selected] {
+  border-color: var(--ui-focus);
+  background: var(--ui-selected);
+}
+
+.otpEntry[data-invalid] .otpSlot {
+  border-color: #c18588;
+  background: var(--ui-danger-surface);
+}
+
+.otpEntry[data-invalid]:focus-within .otpSlot[data-active] {
+  border-color: var(--ui-danger);
+  outline-color: var(--ui-danger);
+}
+
+.otpEntry[data-complete] .otpSlot {
+  border-color: #99bba7;
+  background: #edf6f0;
+  color: #245b43;
+}
+
+.otpHint,
+.otpFeedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.otpHint svg,
+.otpFeedback svg { flex: none; margin-top: 2px; }
+.otpHint svg { color: var(--ui-primary); }
 
 .forgot {
   display: inline-flex;
@@ -106,6 +195,15 @@
   line-height: 1.5;
 }
 
+.otpSent {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #eaf4ed;
+  color: #245b43;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .submit {
   position: relative;
   isolation: isolate;
@@ -116,11 +214,23 @@
 }
 
 .submit:not(:disabled) {
+  --ui-primary-hover: var(--auth-action);
   background: var(--auth-action);
   box-shadow: 0 9px 15px -9px #244a89;
 }
 
-.submit:hover:not(:disabled) { background: var(--auth-action-hover); }
+.submit:not(:disabled)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--auth-action-hover);
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+}
+
+.otpSubmit[aria-busy='true'] { background: var(--auth-action); color: #f4f8fc; }
+.otpSubmit[data-complete] { background: #eaf4ed; color: #245b43; }
 
 .submitGlyph {
   display: grid;
@@ -137,7 +247,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 2px 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ui-line);
 }
+
+.otpActions button { padding-inline: 7px; }
 
 .otpActions button:disabled {
   background: transparent;
@@ -146,12 +260,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+.otpTimer { font-variant-numeric: tabular-nums; }
+
+@media (forced-colors: active) {
+  .otpEntry:focus-within .otpSlot[data-active] { outline-color: Highlight; }
+  .otpEntry:focus-within .otpSlot[data-selected] { border-color: Highlight; }
+  .otpSlot:not([data-filled])::before { background: CanvasText; forced-color-adjust: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .submit:not(:disabled)::before { transition: opacity 170ms var(--public-ease); }
+  .submit:hover:not(:disabled)::before { opacity: 0.55; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .submit:not(:disabled) .submitGlyph svg { transition: transform 240ms var(--public-ease); }
+  .submit:hover:not(:disabled) .submitGlyph svg { transform: translateX(3px); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .control { transition: border-color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out; }
-  .submit { transition: transform 150ms ease-out, background-color 150ms ease-out; }
+  .otpSlot { transition: border-color 140ms ease-out, background-color 140ms ease-out; }
+  .submit { transition: transform 150ms ease-out; }
   .submit:active:not(:disabled) { transform: scale(0.985); }
-  .submit:not(:disabled) svg { transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .submit:hover:not(:disabled) svg { transform: translateX(3px); }
   .submit[aria-busy='true']::after {
     position: absolute;
     inset: auto 0 0;
